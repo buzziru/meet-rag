@@ -1,8 +1,9 @@
-# meet-rag
+# 국회 회의록 대화형 RAG
 
 AI Hub 국회 회의록 데이터(1996\~2023년)로 만든 한국어 RAG 질의응답 데모다. 질문하면 회의록에서 근거를 찾아 답하고, 답변의 근거 번호를 누르면 해당 회의록 대목으로 이동한다. 왼쪽 문서 찾기에서 회의록을 직접 골라 읽을 수도 있다.
 
 - 데모: https://meet-rag.vercel.app
+- 포트폴리오: https://data-portfolio-rust.vercel.app/projects/meeting-rag
 - 프로젝트 회고: [RAG 내용](docs/retrospective/project-rag.md), [하네스와 운영](docs/retrospective/harness-and-operations.md)
 
 ## 응답 시간
