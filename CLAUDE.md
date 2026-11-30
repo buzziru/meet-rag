@@ -9,6 +9,7 @@ AI Hub 국회 회의록 데이터로 만드는 한국어 RAG 질의응답 시스
 - 환경: `uv sync --extra cpu` (GPU 환경은 `--extra cu126`)
 - 비밀 값: Doppler(project `meet-rag`, config `dev`, 저장소에 `doppler setup`으로 연결). `rag.*` 실행과 노트북 커널은 `doppler run -- uv run python -m …`처럼 앞에 붙인다(API 키, `HF_HOME`). LangSmith 추적 값 `LANGSMITH_TRACING`은 그 앞에 붙인다(켜고 끄는 기준: D-71). `.env`는 쓰지 않는다(지난 코드의 예외: ADR-0068). "환경 변수 …이(가) 없다"로 멈추면 사용자에게 알리고 `doppler run --`을 붙여 다시 실행한다. 셸에서 `doppler`를 찾지 못하면 winget 설치 경로(`%LOCALAPPDATA%\Microsoft\WinGet\Packages\Doppler.doppler_*\doppler.exe`)로 부른다
 - 테스트·린트: `uv run pytest -q`, `uv run ruff check .`
+- 최종 설정 확인: `uv run python -m rag.show_config [+exp=current …]` (EXP 상속을 모두 푼 설정을 YAML로 출력, 보간 `${…}`은 그대로)
 - 데이터 적재: `uv run python -m rag.ingest` (→ `data/processed/`)
 - 평가 분할: `uv run python -m rag.splits` (→ `data/splits/`)
 - 값 사전: `uv run python -m rag.meta_dict` (확인용 파일. 검색·생성의 조건 추출은 실행 때 코퍼스에서 직접 만든다(S12), slices/10-speaker-fields.md)
