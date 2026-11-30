@@ -54,6 +54,13 @@ class OwnerScorer:
     def __init__(self):
         # 시크릿이 없으면 시작할 때 멈춘다. 호출 때 알면 모든 질의가 재정렬 없이 조용히 나간다
         self.token = require_env(CFG.deploy.token_env)
+        # 아래에서 덮어쓰는 메서드는 gradio_client 내부 동작이다(requirements.txt 고정판에서
+        # 확인). 이름이 바뀌면 덮어쓰기가 오류 없이 무력화되어 방문자 할당량으로 돌아가므로
+        # 시작할 때 멈춘다
+        if not callable(getattr(Client, "add_zero_gpu_headers", None)):
+            raise SystemExit("gradio_client.Client에 add_zero_gpu_headers가 없다. 소유자 "
+                             "할당량을 쓰려고 덮어쓰는 메서드다(D-84 결정 2). "
+                             "바뀐 버전에서 헤더를 넣는 곳을 확인한다")
 
     def __call__(self, pairs: list[list[str]]) -> list[float]:
         d = CFG.deploy
