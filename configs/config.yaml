@@ -275,6 +275,11 @@ deploy:
     gpu_seconds: 10  # @spaces.GPU 예약 시간. 남은 할당량이 이보다 적으면 거부된다
     timeout_s: 10  # 점수 호출을 기다리는 시간. 넘으면 실패로 보고 건너뛴다(사용자 PR #221)
     pause_s: 3600  # 실패 뒤 부르지 않는 시간의 기본값(오류에 대기 시간이 없을 때)
+  # 질의 임베딩 프로세스(rag.embed_worker)의 응답 대기 상한. 첫 호출은 모델 적재를 기다린다.
+  # Space 재시작부터 실행까지 54~58초였다(slices/39-zerogpu-rerank.md 완료 기준 5)
+  embed:
+    timeout_s: 30
+    first_timeout_s: 300
 
 # 청크 크기 비교. overlap은 크기의 1/8
 chunk_sweep:

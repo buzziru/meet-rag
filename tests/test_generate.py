@@ -298,13 +298,27 @@ def test_embed_process_round_trips_query_and_vector_through_worker_protocol():
     from rag.embed_worker import EmbedProcess
     code = ("import sys, numpy as np; from rag.embed_worker import serve; "
             "serve(lambda t: np.array([[len(t[0]), 0.5]]), sys.stdin, sys.stdout)")
-    embed = EmbedProcess([], command=[sys.executable, "-c", code])
+    embed = EmbedProcess([], 30, 30, command=[sys.executable, "-c", code])
     assert embed("질의 하나").tolist() == [5.0, 0.5]  # 한글이 그대로 전달된다
     assert embed("둘").tolist() == [1.0, 0.5]
     embed.process.stdin.close()
     embed.process.wait()
     with pytest.raises((RuntimeError, ValueError, OSError)):
         embed("끝난 뒤")
+
+
+def test_embed_process_kills_worker_that_does_not_answer_in_time():
+    from rag.embed_worker import EmbedProcess
+    code = ("import sys, time, numpy as np; from rag.embed_worker import serve\n"
+            "def encode(t):\n"
+            "    if t[0] == '느림': time.sleep(60)\n"
+            "    return np.array([[len(t[0])]])\n"
+            "serve(encode, sys.stdin, sys.stdout)")
+    embed = EmbedProcess([], 0.5, 30, command=[sys.executable, "-c", code])
+    assert embed("첫 호출").tolist() == [4.0]  # 첫 호출은 first_timeout_s를 쓴다
+    with pytest.raises(RuntimeError, match="0.5초 안에 응답하지 않아"):
+        embed("느림")
+    assert embed.process.wait(timeout=5) is not None
 
 
 def test_pipeline_embed_uses_embedder_when_given():
