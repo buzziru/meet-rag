@@ -91,7 +91,8 @@ if __name__ == "__main__":
     threading.Thread(target=log_memory, daemon=True).start()
     sys.argv = [sys.argv[0], *OVERRIDES]
     # 모델 적재는 인덱스 적재와 함께 진행된다. 메인에서 임베딩하면 GPU 작업자가 멈춘다(embed_worker)
-    embedder = EmbedProcess(["index.scope=full", *OVERRIDES])
+    embedder = EmbedProcess(["index.scope=full", *OVERRIDES], CFG.deploy.embed.timeout_s,
+                            CFG.deploy.embed.first_timeout_s)
     download_data()
     scorer = OwnerScorer() if CFG.deploy.rerank.enabled else None
     main(endpoint=score_pairs, scorer=scorer, embedder=embedder)
